@@ -8,7 +8,7 @@ three layers:
 
 - **Per-turn inline card** (`conversation.chat.turnTail`) — under each completed turn, a compact
   row: thinking / output tokens, throughput tok/s, wall time, a mini dual-line sparkline, and a
-  "明细" toggle that expands a per-step table (step · think · out · duration · tok/s · tool ·
+  "轨迹" toggle that expands a per-step table (step · think · out · duration · tok/s · tool ·
   state).
 - **Aggregate view** (`conversation.view` tab "Token 遥测") — full thinking-vs-output TPS curve,
   settlement cards (decode TPS, mean TTFT, total tokens), and a cross-turn overview table.
@@ -60,15 +60,19 @@ resolved by `require("react")`), so no bundler is required to build it.
 
 ## Verified
 
-Tested against a clean `dsh web` instance (`@deepseek-ai/dsh@0.1.7-alpha.1`) with real
-StepFun `step-5-preview` turns:
+Tested against a clean isolated `dsh web` instance (`@deepseek-ai/dsh@0.2.2-rc.1`) opening a real
+recorded session (`jia/gpt-6-astra`, 1 turn / 2 steps):
 
-- **Aggregate + live counters: confirmed against real data.** Settlement matched dsh's native stats
-  pill exactly (74 tok/s, 11.9K tok), and a multi-step agent task (a Gomoku build) produced a
-  correct per-step cross-turn table (13,427 output tok / 132,814 input+cache / ~92 tok/s avg).
-- **Per-turn inline cards and the trajectory ribbon render** with real per-step curves, colored by
-  phase (thinking / output / tool) and sized by wall time — confirmed via headless screenshots.
-  Phantom turn-0 rows and empty step blocks are filtered out.
+- **Aggregate + turnTail confirmed against real data.** The `Token 遥测` tab rendered the session's
+  real curve and table (decode 85 tok/s, 200 tok/s peak, 13,059 total tokens, T1 8 thinking /
+  1,136 output), and the inline turnTail card rendered `T1 · 8 思考 · 1,136 输出 · 669 tok/s ·
+  1.7s · 2步` and expanded its per-step trajectory. No browser console errors or exceptions.
+- **Regression suite:** `npm run check` passes 14/14 tests, including 4 new behavioral tests for
+  incremental event-window ingestion (live chunk de-duplication, tool duration, abandoned-attempt
+  cleanup, and `reasoningTokens` being a subset of `outputTokens`).
+- **Historical:** previously tested against `@deepseek-ai/dsh@0.1.7-alpha.1` with real StepFun
+  `step-5-preview` turns (settlement matched dsh's native stats pill; multi-step agent task produced
+  a correct per-step cross-turn table).
 
 
 ## Notes / limitations
